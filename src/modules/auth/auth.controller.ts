@@ -1,5 +1,11 @@
 import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiExcludeEndpoint,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Response } from 'express';
 import { Public } from '../../common/decorators/public.decorator';
 import { AuthService } from './auth.service';
@@ -31,6 +37,32 @@ export class AuthController {
 
   @Public()
   @Post('google-login')
+  @ApiOperation({
+    summary: 'Login with Google ID token for mobile/web clients',
+    description:
+      'Use this endpoint for mobile apps. The client logs in with the Google Sign-In SDK, sends the returned idToken here, and receives the backend accessToken, refreshToken, and user. This is different from GET /auth/google, which is the browser redirect flow.',
+  })
+  @ApiResponse({
+    status: 201,
+    description:
+      'Google token is valid. Returns Superbru accessToken, refreshToken, and user.',
+    schema: {
+      example: {
+        accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+        refreshToken: '17d300b84cee667eaddeac8484fd185de...',
+        user: {
+          id: '6a3ca4f52edbf96f3fc79534',
+          email: 'user@gmail.com',
+          name: 'Google User',
+          avatarUrl: 'https://lh3.googleusercontent.com/...',
+          providers: ['google'],
+          googleId: '109876543210987654321',
+          createdAt: '2026-06-25T06:00:00.000Z',
+          updatedAt: '2026-06-25T06:00:00.000Z',
+        },
+      },
+    },
+  })
   googleLogin(@Body() dto: GoogleLoginDto) {
     return this.authService.googleLogin(dto);
   }
@@ -38,7 +70,11 @@ export class AuthController {
   @Public()
   @Get('google')
   @UseGuards(GoogleAuthGuard)
-  @ApiOperation({ summary: 'Login with Google OAuth redirect' })
+  @ApiOperation({
+    summary: 'Login with Google OAuth redirect for browser testing',
+    description:
+      'Open this URL in a browser to test Google OAuth redirect login. It redirects to Google, then returns an encoded JSON response through /auth/callback. Mobile apps should usually use POST /auth/google-login instead.',
+  })
   googleAuth() {
     // Passport redirects to Google.
   }
@@ -115,6 +151,32 @@ export class AuthController {
 
   @Public()
   @Post('facebook-login')
+  @ApiOperation({
+    summary: 'Login with Facebook access token for mobile/web clients',
+    description:
+      'The client logs in with the Facebook Login SDK, sends the returned accessToken here, and receives the backend accessToken, refreshToken, and user. The backend validates the token with Facebook debug_token and reads id, name, email, and picture from Facebook Graph API.',
+  })
+  @ApiResponse({
+    status: 201,
+    description:
+      'Facebook token is valid. Returns Superbru accessToken, refreshToken, and user.',
+    schema: {
+      example: {
+        accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+        refreshToken: '17d300b84cee667eaddeac8484fd185de...',
+        user: {
+          id: '6a3ca4f52edbf96f3fc79534',
+          email: 'user@example.com',
+          name: 'Facebook User',
+          avatarUrl: 'https://platform-lookaside.fbsbx.com/...',
+          providers: ['facebook'],
+          facebookId: '1234567890',
+          createdAt: '2026-06-25T06:00:00.000Z',
+          updatedAt: '2026-06-25T06:00:00.000Z',
+        },
+      },
+    },
+  })
   facebookLogin(@Body() dto: FacebookLoginDto) {
     return this.authService.facebookLogin(dto);
   }

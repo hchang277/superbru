@@ -198,6 +198,40 @@ Body:
 }
 ```
 
+Mobile Google login flow:
+
+```text
+1. Mobile app logs in with Google Sign-In SDK
+2. Google SDK returns idToken
+3. Mobile calls POST /auth/google-login
+4. Backend verifies idToken with Google
+5. Backend returns Superbru accessToken, refreshToken, and user
+```
+
+Facebook token API flow:
+
+```text
+POST /auth/facebook-login
+```
+
+Body:
+
+```json
+{
+  "accessToken": "facebook_access_token_from_client"
+}
+```
+
+Mobile Facebook login flow:
+
+```text
+1. Mobile app logs in with Facebook Login SDK
+2. Facebook SDK returns accessToken
+3. Mobile calls POST /auth/facebook-login
+4. Backend validates accessToken with Facebook
+5. Backend returns Superbru accessToken, refreshToken, and user
+```
+
 Forgot password body:
 
 ```json
